@@ -13,14 +13,14 @@ import Alertas from "./pages/Alertas";
 import Relatorios from "./pages/Relatorios";
 import Usuarios from "./pages/Usuarios";
 import Perfil from "./pages/Perfil";
-import { getUsuarioLogado, logout as logoutService } from "./services/authService";
+import { logout as logoutService } from "./services/authService";
 
 const pageTitles = {
   "/dashboard": ["Dashboard", "Visão geral da operação"],
   "/clima": ["Clima", "Monitoramento dos sensores e condições climáticas"],
   "/previsoes": ["Previsões", "Janela ideal para colheita e exportação"],
   "/historico": ["Histórico", "Dados climáticos e de safra"],
-  "/mercado": ["Dados de mercado", "Preço da uva e demanda de exportação"],
+  "/mercado": ["Dados de mercado", "Câmbio e comércio exterior"],
   "/alertas": ["Alertas", "Ocorrências e condições importantes"],
   "/relatorios": ["Relatórios", "Indicadores de segurança e qualidade"],
   "/usuarios": ["Usuários", "Gestão de acessos e permissões"],
@@ -32,11 +32,9 @@ function ProtectedLayout({ onLogout, user, setUser }) {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const ehAdmin = user?.role === "ADMINISTRADOR";
 
   if (location.pathname === "/") return <Navigate to="/dashboard" replace />;
-
-  // Tela de usuários: só o administrador (o back-end também bloqueia com 403)
-  const ehAdmin = user?.role === "ADMINISTRADOR";
 
   const [title, subtitle] = pageTitles[location.pathname] || pageTitles["/dashboard"];
 
@@ -123,13 +121,10 @@ export default function App() {
   const [logged, setLogged] = useState(false);
   const [user, setUser] = useState(null);
 
-  // Ao carregar a página, verifica se já existe uma sessão salva
+  // Sempre começa pela tela de login: ao abrir ou recarregar o site,
+  // qualquer sessão antiga salva no navegador é apagada.
   useEffect(() => {
-    const usuarioSalvo = getUsuarioLogado();
-    if (usuarioSalvo) {
-      setUser(montarUsuario(usuarioSalvo));
-      setLogged(true);
-    }
+    logoutService();
   }, []);
 
   function handleLogin(dadosLogin) {
